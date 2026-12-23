@@ -2,15 +2,19 @@
 
 **Gesture-controlled webcam effects for Windows 11 x64.** Disappear in a flock of birds, open a portal or dissolve into particles. Come back with a sign or a keyboard shortcut. Practice locally before sending video to a meeting.
 
-**[Download PhantomCam for Windows 11 x64](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/PhantomCam-0.1.0-beta.3-Setup-x64.exe)** · 0.1.0-beta.3 · Unsigned testing build · [Setup and checksum](Download/README.md)
+## [Click Here to Download](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/PhantomCam-0.1.0-beta.3-Setup-x64.exe)
 
-[Learn the signs](docs/GESTURES.md) · [Set up a meeting](docs/SETUP.md) · [Build from source](docs/BUILD.md) · [Privacy](SECURITY.md)
+**Windows 11 x64** · 107.3 MiB · 0.1.0-beta.3 · Unsigned beta · [Installation and checksum](Download/README.md)
+
+Run the downloaded installer. It includes the Python runtime, vision models and effects. You can skip Git, cloning the repository and installing Python. The source code is here for developers who want to inspect or change PhantomCam.
+
+[Learn the signs](docs/GESTURES.md) · [Set up a meeting](docs/SETUP.md) · [Privacy](SECURITY.md)
 
 ![PhantomCam desktop showing the camera-off mountain scene and the four effects](docs/panel.png)
 
 ## Try it
 
-Run the **Setup-x64.exe** file above. It includes Python, the models and graphics. On first launch, PhantomCam checks for OBS Virtual Camera. If needed, choose **Download and set up OBS Studio**, confirm installation, and approve the Windows prompt. PhantomCam downloads OBS over the internet and checks for the virtual camera automatically. Choose **Continue locally** to practice offline.
+On first launch, PhantomCam checks for OBS Virtual Camera. If needed, choose **Download and set up OBS Studio**, confirm installation, and approve the Windows prompt. PhantomCam downloads OBS over the internet and checks for the virtual camera automatically. Choose **Continue locally** to practice offline.
 
 1. Open PhantomCam. The camera starts off. Click an effect name to preview its exit and return on the sample artwork.
 2. Open **Gesture guide** for illustrated instructions. Choose **Start preview** and **Practice** to try the signs privately. OBS is optional for practice.

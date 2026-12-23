@@ -1,12 +1,12 @@
 # Download PhantomCam
 
-## [Download for Windows 11 x64 ↗](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/PhantomCam-0.1.0-beta.3-Setup-x64.exe)
+## [Click Here to Download](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/PhantomCam-0.1.0-beta.3-Setup-x64.exe)
 
-**0.1.0-beta.3** · Unsigned testing build · Intel or AMD 64-bit PC
+**Windows 11 x64** · 107.3 MiB · 0.1.0-beta.3 · Unsigned beta
 
-Choose **`PhantomCam-0.1.0-beta.3-Setup-x64.exe`**. This is the only file you need from GitHub. Python, the vision models and the effects are included. You can ignore the source archives.
+The link downloads `PhantomCam-0.1.0-beta.3-Setup-x64.exe` directly from GitHub Releases. **No Git, repository clone or separate Python installation is required.** The installer includes the runtime, vision models and all four effects. The source archives are only for developers.
 
-1. Run the installer. Windows may warn about the unsigned publisher. Check the [SHA-256 checksum](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/SHA256SUMS.txt) and follow your device’s security policy.
+1. Open the downloaded `.exe` and follow the setup wizard. The beta is unsigned, so Windows may show a warning. [Verify the file](#verify-the-download) and follow your device’s security policy.
 2. Open PhantomCam. If **OBS Virtual Camera** is already registered, you can use it directly. Otherwise, choose **Download and set up OBS Studio**. PhantomCam fetches the official installer (194 MB), verifies it, and asks for approval. Allow the Windows administrator prompt to install OBS with the default settings. PhantomCam checks for the camera automatically.
 3. For offline practice, choose **Continue locally**. The camera starts off. Open **Gesture guide** for diagrams, then use **Start preview** and **Practice**.
 4. For a meeting, stop practice, calibrate the empty room, select **Gesture** and choose **Apply & watch**. Click **Start meeting output** and choose **OBS Virtual Camera** in Meet. Leave OBS Studio’s own virtual camera stopped.
