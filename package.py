@@ -87,16 +87,49 @@ def copy_notices(inventory):
     (directory/"environment.json").write_text(json.dumps(inventory, indent=2), encoding="utf8")
 
 
-def audit(inventory):
-    records = []
+def payload_files():
+    if APP.is_symlink() or APP.is_junction():
+        raise RuntimeError("Unexpected linked payload directory")
     for path in sorted(APP.rglob("*")):
-        if not path.is_file():
-            continue
+        if path.is_symlink() or path.is_junction():
+            raise RuntimeError("Unexpected link in build output")
+        if path.is_file():
+            yield path
+
+
+def verify_payload():
+    """Check the exact files Inno will read, including on a later smoke build."""
+    manifest = json.loads((RELEASE/f"{STEM}-inventory.json").read_text(encoding="utf8"))
+    entries = manifest["payload"]
+    expected = {item["path"]: item for item in entries}
+    if (manifest["version"] != BUILD or manifest["windows"] != WIN or
+            not entries or len(expected) != len(entries)):
+        raise RuntimeError("Wrong version or inconsistent inventory")
+    for path in payload_files():
+        relative = path.relative_to(APP).as_posix()
+        item = expected.pop(relative, None)
+        if not item or path.stat().st_size != item["size"] or digest(path) != item["sha256"]:
+            raise RuntimeError(f"Unexpected or changed payload file {relative}")
+    if expected:
+        raise RuntimeError("Missing files from audited payload")
+    if digest(APP/"_internal"/"licenses"/"requirements-lock.txt") != digest(ROOT/"requirements-lock.txt"):
+        raise RuntimeError("Payload was built with a different dependency lock")
+    return {item["path"]: item["sha256"] for item in entries}
+
+
+def audit(inventory):
+    from PyInstaller.archive.readers import CArchiveReader
+    archive = CArchiveReader(str(APP/"PhantomCam.exe"))
+    modules = archive.open_embedded_archive("PYZ.pyz").toc
+    if {"PIL.ImageMath", "PIL._imagingmath"}.intersection(modules):
+        raise RuntimeError("Unexpected Pillow ImageMath module")
+    records = []
+    for path in payload_files():
         relative = path.relative_to(APP).as_posix()
         name = path.name.lower()
         if name.startswith(("api-ms-","ext-ms-","ucrtbase.","libheif","jxrlib","libportaudio",
-                            "pyvirtualcam","opencv_videoio_ffmpeg")) or name.endswith(
-                                (".lnk",".log",".pyc",".mp4",".avi",".pem.key")) or name == "settings.json":
+                            "pyvirtualcam","opencv_videoio_ffmpeg","_imagingmath.","imagemath.")) or name.endswith(
+                                (".lnk",".log",".pyc",".mp4",".avi",".pem.key",".tmp")) or name == "settings.json":
             raise ValueError(f"Unexpected payload {relative}")
         item = dict(path=relative, size=path.stat().st_size, sha256=digest(path))
         if path.suffix.lower() in (".exe",".pyd",".dll"):
@@ -149,7 +182,8 @@ StringStruct('OriginalFilename','PhantomCam.exe')])]),VarFileInfo([VarStruct('Tr
            "--hidden-import","cv2_enumerate_cameras._windows_backend"]
     for mask in ("*.task","*.tflite"):
         cmd.extend(["--add-data",str(ROOT/"models"/mask)+";models"])
-    for module in ("sounddevice","pytest","tkinter","IPython","setuptools","pip"):
+    for module in ("sounddevice","pytest","tkinter","IPython","setuptools","pip",
+                   "PIL.ImageMath","PIL._imagingmath"):
         cmd.extend(["--exclude-module",module])
     subprocess.run([*cmd,str(ROOT/"PhantomCam.py")], cwd=ROOT, env=build_env(), check=True)
     # Only DirectShow capture is used. Do not ship the unused FFmpeg plugin.
@@ -176,8 +210,10 @@ def installer(smoke=False):
     compiler = OUT/"Inno"/"ISCC.exe"
     if not compiler.is_file():
         raise RuntimeError("Run tools/bootstrap-inno.ps1 first")
+    launcher = verify_payload()["PhantomCam.exe"]
     extra = ["/DSmoke=1"] if smoke else []
-    subprocess.run([compiler,"/Qp",f"/DAppVersion={BUILD}",f"/DWinVersion={WIN}",*extra,
+    subprocess.run([compiler,"/Qp",f"/DAppVersion={BUILD}",f"/DWinVersion={WIN}",
+                    f"/DLauncherHash={launcher}",*extra,
                     ROOT/"installer"/"PhantomCam.iss"],check=True,cwd=ROOT,env=build_env())
     if not smoke:
         files = [RELEASE/f"{STEM}-Setup-x64.exe",RELEASE/f"{STEM}-inventory.json"]

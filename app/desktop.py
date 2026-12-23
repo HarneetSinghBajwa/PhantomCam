@@ -3,12 +3,15 @@ import ctypes
 import json
 import os
 import sys
+import tempfile
+from pathlib import Path
 from ctypes import wintypes
 from PySide6.QtGui import QKeySequence
 from PySide6.QtCore import Qt
 from .paths import PROFILE
 from .control import EFFECTS
 
+MAX_SETTINGS=128*1024
 KEYS=dict(zip(("Panel","Reset","Return","Calibrate",*EFFECTS),"VXRB1234"))
 DEFAULTS={name:"Ctrl+Alt+Shift+"+key for name,key in KEYS.items()}
 
@@ -18,9 +21,11 @@ def preferences(folder=PROFILE):
     from .capture import AUTO, MODES, PRESETS
     try:
         path=folder/"settings.json"
-        if path.stat().st_size>131072:
+        with path.open("rb") as stream:
+            content=stream.read(MAX_SETTINGS+1)
+        if len(content)>MAX_SETTINGS:
             return {}
-        raw=json.loads(path.read_text(encoding="utf-8"))
+        raw=json.loads(content.decode("utf-8"))
         if not isinstance(raw,dict):
             return {}
         if type(raw.get("schema",1)) is not int or raw.get("schema",1)>1:
@@ -56,10 +61,22 @@ def save(data):
     if data.get("read_only"):
         raise OSError("Settings belong to a newer release")
     PROFILE.mkdir(parents=True,exist_ok=True)
-    data["schema"]=1
-    temp=PROFILE/"settings.tmp"
-    temp.write_text(json.dumps(data,indent=2),encoding="utf-8")
-    temp.replace(PROFILE/"settings.json")
+    content=json.dumps({**data,"schema":1},indent=2).encode("utf-8")
+    if len(content)>MAX_SETTINGS:
+        raise OSError("Preferences exceed the size limit")
+    # Write beside the destination so replacement is atomic on this volume.
+    temp=None
+    try:
+        with tempfile.NamedTemporaryFile(dir=PROFILE,prefix="settings-",suffix=".tmp",delete=False) as stream:
+            temp=Path(stream.name)
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        temp.replace(PROFILE/"settings.json")
+        temp=None
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
 
 class Hotkeys:
     def __init__(self,hwnd):

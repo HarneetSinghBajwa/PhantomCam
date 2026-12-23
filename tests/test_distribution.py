@@ -242,6 +242,66 @@ def test_capture_preferences_and_speed():
     assert input_mode({"formats":{"A":"480p"}},"B")==AUTO
 
 
+@pytest.mark.parametrize("case", ["short", "oversize", "wrong-hash", "redirect", "timeout", "cancel", "valid"])
+def test_download_integrity_and_cleanup(qt, monkeypatch, tmp_path, case):
+    from hashlib import sha256
+    from io import BytesIO
+    expected = b"vendor bytes"
+    content = {"short": expected[:-1], "oversize": expected+b"!", "wrong-hash": b"X"+expected[1:]}.get(case, expected)
+    worker = prerequisites.Fetch()
+    class Response(BytesIO):
+        status = 200
+        def geturl(self):
+            return "https://example.org" if case=="redirect" else prerequisites.URL
+        def read(self, size):
+            if case=="timeout":
+                raise TimeoutError
+            return super().read(size)
+    monkeypatch.setattr(prerequisites, "PROFILE", tmp_path)
+    monkeypatch.setattr(prerequisites, "SIZE", len(expected))
+    monkeypatch.setattr(prerequisites, "SHA256", sha256(expected).hexdigest())
+    monkeypatch.setattr(prerequisites.urllib.request, "build_opener",
+                        lambda *a: SimpleNamespace(open=lambda *a, **kw: Response(content)))
+    monkeypatch.setattr(worker, "isInterruptionRequested", lambda: case=="cancel")
+    signatures = []
+    def publisher(*args, **kwargs):
+        signatures.append(True)
+        return SimpleNamespace(returncode=0, stdout=prerequisites.SIGNER.encode())
+    monkeypatch.setattr(prerequisites.subprocess, "run", publisher)
+    worker.run()
+    assert signatures == ([True] if case=="valid" else [])
+    if case=="valid":
+        assert worker.path.read_bytes()==expected and not worker.error
+    else:
+        assert worker.path is None and not list((tmp_path/"Setup").iterdir())
+        assert bool(worker.error) == (case!="cancel")
+
+
+@pytest.mark.parametrize("case", ["withdrawn", "timeout", "oversize", "invalid", "active", "valid"])
+def test_update_review_rechecks_before_opening(qt, monkeypatch, case):
+    owner = QObject()
+    owner.data = {}
+    owner.cache = lambda: None
+    owner.can_notify = lambda: case!="active"
+    client = updates.Updates(owner)
+    entry = release("1.2.3")
+    client.offer = updates.select_release([entry])
+    client.opening = client.offer[0]
+    if case=="withdrawn":
+        entry["body"]="Withdrawn"
+    payload = b"{" if case=="invalid" else json.dumps([entry]).encode()
+    opened = []
+    deleted = []
+    monkeypatch.setattr(updates.QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
+    reply = SimpleNamespace(error=lambda: QNetworkReply.NetworkError.NoError,
+        bytesAvailable=lambda: updates.MAX_BYTES+1 if case=="oversize" else len(payload),
+        attribute=lambda attr: 503 if case=="timeout" else 200, rawHeader=lambda key: b"",
+        readAll=lambda: payload, deleteLater=lambda: deleted.append(True))
+    client.finish(reply, True)
+    assert deleted and client.opening is None
+    assert opened == ([updates.RELEASES+"/tag/v1.2.3"] if case=="valid" else [])
+
+
 def test_vendor_download_rejects_unknown_assets(tmp_path):
     assert prerequisites.allowed(prerequisites.URL)
     for url in ("http://github.com/", "https://github.com.invalid/", "https://github.com@invalid/"):
@@ -345,7 +405,7 @@ def test_installer_stays_readable_and_immutable(tmp_path):
     path.write_bytes(b"after")
 
 
-@pytest.mark.parametrize("mode",["missing","repair","registered","decline"])
+@pytest.mark.parametrize("mode",["missing","repair","registered","decline","cancel","closing"])
 def test_setup_choices_and_consent(qt,monkeypatch,tmp_path,mode):
     from PySide6.QtCore import QTimer
     path=vendor_file(monkeypatch,tmp_path)
@@ -358,17 +418,24 @@ def test_setup_choices_and_consent(qt,monkeypatch,tmp_path,mode):
     dialog=prerequisites.Setup(panel)
     dialog.show()
     qt.processEvents()
-    assert dialog.install.isVisible()==(mode in ("missing","decline"))
-    if mode=="decline":
+    assert dialog.install.isVisible()==(mode in ("missing","decline","cancel","closing"))
+    if mode in ("decline","cancel","closing"):
         answers=[]
         def decline(*args):
+            if mode=="closing":
+                panel.stopping=True
+                return prerequisites.QMessageBox.StandardButton.Yes
             answers.append("no")
             return prerequisites.QMessageBox.StandardButton.No
         monkeypatch.setattr(prerequisites.QMessageBox,"question",decline)
+        # A completed thread can report no interruption while finished is queued.
+        monkeypatch.setattr(prerequisites,"Launch",lambda *a:pytest.fail("unexpected setup"))
         dialog.fetch=SimpleNamespace(path=path,error="",isInterruptionRequested=lambda:False,
-                                     deleteLater=lambda:None)
+                                     requestInterruption=lambda:None,deleteLater=lambda:None)
+        if mode=="cancel":
+            dialog.reject()
         dialog.finished_download()
-        assert not dialog.fetch and answers==["no"]
+        assert not dialog.fetch and answers==(["no"] if mode=="decline" else [])
     assert commands==["refresh_devices"]
     dialog.close()
     from PySide6.QtCore import QEvent

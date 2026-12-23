@@ -1,5 +1,13 @@
 # Windows validation
 
+## 0.1.0-beta.4
+
+The beta.3 baseline passed 330 tests. All 358 tests passed locally on Windows after the patch. The new cases include late cancellation, closing during consent, an incomplete shader, interrupted and oversized settings writes, stale Meet confirmation, download errors, update withdrawal and changed build files. The source self-test exercised four animations and four guides with generated images. It opened no camera and published zero frames.
+
+All 35 locked wheel digests matched PyPI. The build uses Pillow 13.0.0. A [published ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) still applies to the development wheel. The Windows build excludes the unused Python module and native extension and checks for both during packaging. The cached official OBS installer passed the size, hash and Windows publisher checks. Confirmation, elevation and registration were simulated.
+
+This is an unsigned testing beta. The additional laptop install was reported for beta.3. Fresh-device OBS installation, live meeting quality, upgrade and uninstall on other machines, and independent native license review remain open for beta.4. See the [release notes](https://github.com/HarneetSinghBajwa/PhantomCam/releases/tag/v0.1.0-beta.4) for checks on the specific distributed files.
+
 ## 0.1.0-beta.3
 
 **Testing build.** The setup flow is new. On a development PC the official OBS installer passed Windows verification with an active read lock. The system already had OBS. The automated tests use a substitute launch function to check the approved installation command, delayed detection, timeout, declined permission, existing installations and wrong files without changing Windows. The setup-dialog tests cover local practice, a missing camera, registration and refusal.

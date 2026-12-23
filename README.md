@@ -2,9 +2,9 @@
 
 **Gesture-controlled webcam effects for Windows 11 x64.** Disappear in a flock of birds, open a portal or dissolve into particles. Come back with a sign or a keyboard shortcut. Practice locally before sending video to a meeting.
 
-## [Click Here to Download](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/PhantomCam-0.1.0-beta.3-Setup-x64.exe)
+## [Click Here to Download](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.4/PhantomCam-0.1.0-beta.4-Setup-x64.exe)
 
-**Windows 11 x64** · 107.3 MiB · 0.1.0-beta.3 · Unsigned beta · [Installation and checksum](Download/README.md)
+**Windows 11 x64** · 0.1.0-beta.4 · Unsigned beta · [Installation and checksum](Download/README.md)
 
 Run the downloaded installer. It includes the Python runtime, vision models and effects. You can skip Git, cloning the repository and installing Python. The source code is here for developers who want to inspect or change PhantomCam.
 

@@ -1,10 +1,12 @@
 # Download PhantomCam
 
-## [Click Here to Download](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/PhantomCam-0.1.0-beta.3-Setup-x64.exe)
+## [Click Here to Download](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.4/PhantomCam-0.1.0-beta.4-Setup-x64.exe)
 
-**Windows 11 x64** · 107.3 MiB · 0.1.0-beta.3 · Unsigned beta
+**Windows 11 x64** · 0.1.0-beta.4 · Unsigned beta
 
-The link downloads `PhantomCam-0.1.0-beta.3-Setup-x64.exe` directly from GitHub Releases. **No Git, repository clone or separate Python installation is required.** The installer includes the runtime, vision models and all four effects. The source archives are only for developers.
+The link downloads `PhantomCam-0.1.0-beta.4-Setup-x64.exe` directly from GitHub Releases. **No Git, repository clone or separate Python installation is required.** The installer includes the runtime, vision models and all four effects. The source archives are only for developers.
+
+**Upgrading?** Quit PhantomCam from its tray menu first. Closing the panel with × leaves the app running. Setup keeps the previous version and backs up settings. See [rollback instructions](../docs/RELEASING.md#upgrade-repair-and-rollback).
 
 1. Open the downloaded `.exe` and follow the setup wizard. The beta is unsigned, so Windows may show a warning. [Verify the file](#verify-the-download) and follow your device’s security policy.
 2. Open PhantomCam. If **OBS Virtual Camera** is already registered, you can use it directly. Otherwise, choose **Download and set up OBS Studio**. PhantomCam fetches the official installer (194 MB), verifies it, and asks for approval. Allow the Windows administrator prompt to install OBS with the default settings. PhantomCam checks for the camera automatically.
@@ -18,9 +20,9 @@ Test the preview before a call. Crow can miss overlapping hands. Use **Reappear*
 In PowerShell, open the folder where you saved the file and run
 
 ```powershell
-Get-FileHash .\PhantomCam-0.1.0-beta.3-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\PhantomCam-0.1.0-beta.4-Setup-x64.exe -Algorithm SHA256
 ```
 
-Compare the result with the installer line in [SHA256SUMS.txt](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/SHA256SUMS.txt). If it differs, do not run the file.
+Compare the result with the installer line in [SHA256SUMS.txt](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.4/SHA256SUMS.txt). If it differs, do not run the file.
 
-[Release notes](https://github.com/HarneetSinghBajwa/PhantomCam/releases/tag/v0.1.0-beta.3) · [Camera setup](../docs/SETUP.md) · [Gesture guide](../docs/GESTURES.md) · [Known limitations](../docs/VALIDATION.md) · [Source and licenses](../THIRD_PARTY.md)
+[Release notes](https://github.com/HarneetSinghBajwa/PhantomCam/releases/tag/v0.1.0-beta.4) · [Camera setup](../docs/SETUP.md) · [Gesture guide](../docs/GESTURES.md) · [Known limitations](../docs/VALIDATION.md) · [Source and licenses](../THIRD_PARTY.md)

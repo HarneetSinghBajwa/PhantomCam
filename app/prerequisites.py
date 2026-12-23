@@ -182,6 +182,7 @@ class Setup(QDialog):
         self.setWindowTitle("PhantomCam   /   Meeting setup")
         self.setFixedWidth(474)
         self.fetch=None
+        self.cancelled=False
         self.installing=False
         self.existing=False
         layout=QVBoxLayout(self)
@@ -244,6 +245,7 @@ class Setup(QDialog):
         if (self.fetch or self.panel.engine.view.get("camera") or self.panel.engine.view.get("obs")
                 or self.existing):
             return
+        self.cancelled=False
         self.fetch=Fetch(self)
         self.progress.setRange(0,100)
         self.progress.setValue(0)
@@ -256,21 +258,27 @@ class Setup(QDialog):
         self.fetch.start()
         self.refresh()
 
+    def can_offer_install(self):
+        # A thread's interruption flag may clear before its queued finished signal.
+        view=self.panel.engine.view
+        return not (self.cancelled or self.panel.stopping or view.get("obs") or view.get("camera"))
+
     def finished_download(self):
         worker,self.fetch=self.fetch,None
         self.progress.hide()
         self.retry.setEnabled(True)
         self.refresh()
         self.message.setText(worker.error or "Download cancelled. Practice is available.")
-        if (worker.path and not worker.isInterruptionRequested() and not self.panel.stopping
-                and not self.panel.engine.view.get("obs") and not self.panel.engine.view.get("camera")):
+        if worker.path and not worker.isInterruptionRequested() and self.can_offer_install():
             self.message.setText("OBS installer verified. You can continue locally.")
-            if QMessageBox.question(self,"Install OBS Studio?",
+            answer=QMessageBox.question(self,"Install OBS Studio?",
                     f"Windows verified the publisher. Install OBS Studio {OBS_VERSION} with default settings "
                     "for all users? Approve Windows’ prompt to install and check for the virtual camera "
                     "automatically. Your webcam will stay off.",
                     QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,
-                    QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
+                    QMessageBox.StandardButton.No)
+            # The confirmation dialog runs another event loop. The app may be closing.
+            if answer==QMessageBox.StandardButton.Yes and self.can_offer_install():
                 self.fetch=Launch(self,worker.path)
                 self.message.setText("Checking the publisher again before requesting Windows approval…")
                 self.retry.setEnabled(False)
@@ -302,6 +310,7 @@ class Setup(QDialog):
 
     def reject(self):
         if self.fetch:
+            self.cancelled=True
             self.fetch.requestInterruption()
             self.message.setText("Stopping checks…" if self.installing else "Cancelling…")
             return
