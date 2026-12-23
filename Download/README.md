@@ -1,0 +1,26 @@
+# Download PhantomCam
+
+## [Download for Windows 11 x64 ↗](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/PhantomCam-0.1.0-beta.3-Setup-x64.exe)
+
+**0.1.0-beta.3** · Unsigned testing build · Intel or AMD 64-bit PC
+
+Choose **`PhantomCam-0.1.0-beta.3-Setup-x64.exe`**. This is the only file you need from GitHub. Python, the vision models and the effects are included. You can ignore the source archives.
+
+1. Run the installer. Windows may warn about the unsigned publisher. Check the [SHA-256 checksum](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/SHA256SUMS.txt) and follow your device’s security policy.
+2. Open PhantomCam. If **OBS Virtual Camera** is already registered, you can use it directly. Otherwise, choose **Download and set up OBS Studio**. PhantomCam fetches the official installer (194 MB), verifies it, and asks for approval. Allow the Windows administrator prompt to install OBS with the default settings. PhantomCam checks for the camera automatically.
+3. For offline practice, choose **Continue locally**. The camera starts off. Open **Gesture guide** for diagrams, then use **Start preview** and **Practice**.
+4. For a meeting, stop practice, calibrate the empty room, select **Gesture** and choose **Apply & watch**. Click **Start meeting output** and choose **OBS Virtual Camera** in Meet. Leave OBS Studio’s own virtual camera stopped.
+
+Test the preview before a call. Crow can miss overlapping hands. Use **Reappear** for a manual return and **Stop camera** for privacy. The × button hides PhantomCam in the system tray. To quit, right-click the tray icon and choose **Quit**.
+
+### Verify the download
+
+In PowerShell, open the folder where you saved the file and run
+
+```powershell
+Get-FileHash .\PhantomCam-0.1.0-beta.3-Setup-x64.exe -Algorithm SHA256
+```
+
+Compare the result with the installer line in [SHA256SUMS.txt](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/SHA256SUMS.txt). If it differs, do not run the file.
+
+[Release notes](https://github.com/HarneetSinghBajwa/PhantomCam/releases/tag/v0.1.0-beta.3) · [Camera setup](../docs/SETUP.md) · [Gesture guide](../docs/GESTURES.md) · [Known limitations](../docs/VALIDATION.md) · [Source and licenses](../THIRD_PARTY.md)

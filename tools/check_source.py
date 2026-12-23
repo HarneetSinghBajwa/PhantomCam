@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from app.preflight import MODELS_SHA256
 
-ROOT_FILES={"README.md","LICENSE","SECURITY.md","CONTRIBUTING.md","CHANGELOG.md",
+ROOT_FILES={"Download/README.md","README.md","LICENSE","SECURITY.md","CONTRIBUTING.md","CHANGELOG.md",
             "THIRD_PARTY.md",".gitignore",".gitattributes","PhantomCam.py","package.py",
             "requirements-lock.txt","requirements.txt"}
 FOLDERS={"app":{".py"},"assets":{".glsl"},"tests":{".py"},"docs":{".md",".png"},

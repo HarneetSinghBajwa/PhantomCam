@@ -57,6 +57,7 @@ def copy_notices(inventory):
     directory = APP/"_internal"/"licenses"
     directory.mkdir(exist_ok=True)
     for src, dst in [(ROOT/"LICENSE","PhantomCam-GPL-3.txt"),
+                     (ROOT/"installer"/"Notices.txt","Notices.txt"),
                      (Path(sys.base_prefix)/"LICENSE.txt","Python.txt"),
                      (ROOT/"models"/"LICENSE-APACHE-2.0.txt","MediaPipe-models.txt"),
                      (ROOT/"models"/"README.md","MediaPipe-models.md"),

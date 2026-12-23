@@ -279,14 +279,99 @@ def test_publisher_check_uses_windows_security_modules(monkeypatch,tmp_path,vali
 
 @pytest.mark.parametrize("valid",[True,False])
 def test_installer_launch_requires_second_validation(qt,monkeypatch,tmp_path,valid):
-    filename=tmp_path/"sample.exe"
+    filename=vendor_file(monkeypatch,tmp_path)
     actions=[]
     def validate(path):
         actions.append("verify")
         if not valid:
             raise ValueError
     monkeypatch.setattr(prerequisites,"validate",validate)
-    monkeypatch.setattr(prerequisites.os,"startfile",lambda path,op:actions.append((path,op)))
+    monkeypatch.setattr(prerequisites.os,"startfile",lambda path,op,params,cwd:actions.append((path,op,params)))
+    states=iter([False,True])
+    monkeypatch.setattr(prerequisites,"obs_installed",lambda:next(states))
     worker=prerequisites.Launch(None,filename)
     worker.run()
-    assert actions==(["verify",(str(filename),"runas")] if valid else ["verify"])
+    assert actions==(["verify",(str(filename),"runas","/S")] if valid else ["verify"])
+    assert ("registered" in worker.message) is valid
+
+
+def vendor_file(monkeypatch,tmp_path):
+    monkeypatch.setattr(prerequisites,"PROFILE",tmp_path)
+    monkeypatch.setattr(prerequisites,"obs_installed",lambda:False)
+    monkeypatch.setattr(prerequisites,"studio_present",lambda:False)
+    monkeypatch.setattr(prerequisites,"validate",lambda path:None)
+    monkeypatch.setattr(prerequisites.os,"startfile",lambda *a,**k:pytest.fail("unexpected launch"))
+    path=tmp_path/"Setup"/prerequisites.NAME
+    path.parent.mkdir()
+    path.write_bytes(b"test fixture")
+    return path
+
+
+@pytest.mark.parametrize("case",["registered","existing","declined","timeout","wrong-path"])
+def test_automatic_obs_setup_guards(qt,monkeypatch,tmp_path,case):
+    path=vendor_file(monkeypatch,tmp_path)
+    if case=="registered":
+        monkeypatch.setattr(prerequisites,"obs_installed",lambda:True)
+    elif case=="existing":
+        monkeypatch.setattr(prerequisites,"studio_present",lambda:True)
+    elif case=="declined":
+        def deny(*args,**kwargs):
+            error=OSError()
+            error.winerror=1223
+            raise error
+        monkeypatch.setattr(prerequisites,"request_install",deny)
+    elif case=="timeout":
+        monkeypatch.setattr(prerequisites,"request_install",lambda p:None)
+        stamps=iter([0,301])
+        monkeypatch.setattr(prerequisites,"time",SimpleNamespace(monotonic=lambda:next(stamps)))
+    else:
+        path=path.rename(tmp_path/prerequisites.NAME)
+    worker=prerequisites.Launch(None,path)
+    worker.run()
+    expected={"registered":"already registered","existing":"Repair","timeout":"Check again",
+              "declined":"declined","wrong-path":"Could not verify"}
+    assert expected[case] in worker.message
+
+
+def test_installer_stays_readable_and_immutable(tmp_path):
+    path=tmp_path/"fixture.bin"
+    path.write_bytes(b"test")
+    with prerequisites.locked_file(path):
+        assert path.read_bytes()==b"test"
+        with pytest.raises(PermissionError):
+            path.write_bytes(b"changed")
+        with pytest.raises(PermissionError):
+            path.rename(tmp_path/"new")
+    path.write_bytes(b"after")
+
+
+@pytest.mark.parametrize("mode",["missing","repair","registered","decline"])
+def test_setup_choices_and_consent(qt,monkeypatch,tmp_path,mode):
+    from PySide6.QtCore import QTimer
+    path=vendor_file(monkeypatch,tmp_path)
+    monkeypatch.setattr(prerequisites,"studio_present",lambda:mode=="repair")
+    panel=QWidget()
+    panel.stopping=False
+    panel.poll=QTimer(panel)
+    commands=[]
+    panel.engine=SimpleNamespace(view=dict(camera=False,obs=mode=="registered"),post=commands.append)
+    dialog=prerequisites.Setup(panel)
+    dialog.show()
+    qt.processEvents()
+    assert dialog.install.isVisible()==(mode in ("missing","decline"))
+    if mode=="decline":
+        answers=[]
+        def decline(*args):
+            answers.append("no")
+            return prerequisites.QMessageBox.StandardButton.No
+        monkeypatch.setattr(prerequisites.QMessageBox,"question",decline)
+        dialog.fetch=SimpleNamespace(path=path,error="",isInterruptionRequested=lambda:False,
+                                     deleteLater=lambda:None)
+        dialog.finished_download()
+        assert not dialog.fetch and answers==["no"]
+    assert commands==["refresh_devices"]
+    dialog.close()
+    from PySide6.QtCore import QEvent
+    qt.sendPostedEvents(None,QEvent.Type.DeferredDelete)
+    panel.close()
+    qt.processEvents()
