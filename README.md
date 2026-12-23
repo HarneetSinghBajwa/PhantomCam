@@ -8,7 +8,7 @@
 
 ## Try it
 
-This is the source preview for **0.1.0-beta.1**. The Windows installer is still being verified. A public download will appear in [GitHub Releases](https://github.com/HarneetSinghBajwa/PhantomCam/releases) after the [release checks](docs/VALIDATION.md). Until then, developers can [run the app from source](docs/BUILD.md). Source archives are for building the project.
+This is the source preview for **0.1.0-beta.2**. The Windows installer is still being verified. A public download will appear in [GitHub Releases](https://github.com/HarneetSinghBajwa/PhantomCam/releases) after the [release checks](docs/VALIDATION.md). Until then, developers can [run the app from source](docs/BUILD.md). Source archives are for building the project.
 
 1. Open PhantomCam. The camera starts off. Click an effect name to preview its exit and return on the sample artwork.
 2. Open **Gesture guide** for illustrated instructions. Choose **Start preview** and **Practice** to try the signs privately. OBS is optional for practice.

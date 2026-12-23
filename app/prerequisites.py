@@ -40,10 +40,15 @@ def validate(path):
             raise ValueError("Incomplete or unrecognized installer.")
     # Fixed command and executable. Never substitute file paths into a script.
     shell=Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
+    # A PowerShell 7 parent may export its own incompatible module tree.
+    # Restrict the 5.1 process to the built-in Windows modules.
+    env={k:v for k,v in os.environ.items() if k.upper()!="PSMODULEPATH"}
+    env["PSModulePath"]=str(shell.parent/"Modules")
+    env["PHANTOMCAM_VENDOR_FILE"]=str(path.resolve())
     result=subprocess.run([str(shell),"-NoProfile","-NonInteractive","-Command",
-        "$s=Get-AuthenticodeSignature -LiteralPath $env:PHANTOMCAM_VENDOR_FILE; "
+        "$ErrorActionPreference='Stop'; $s=Get-AuthenticodeSignature -LiteralPath $env:PHANTOMCAM_VENDOR_FILE; "
         "if($s.Status -ne 'Valid'){exit 1}; $s.SignerCertificate.Thumbprint"],
-        env={**os.environ,"PHANTOMCAM_VENDOR_FILE":str(path.resolve())},
+        env=env,
         timeout=40,capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW)
     if result.returncode or result.stdout.decode("ascii","replace").strip()!=SIGNER:
         raise ValueError("Windows could not verify the OBS publisher.")
@@ -78,6 +83,23 @@ class Fetch(QThread):
                     self.path=path.replace(folder/NAME)
         except Exception:
             self.error="Download or publisher check failed. Retry later or install OBS from obsproject.com."
+
+
+class Launch(QThread):
+    """Repeat both file checks after the user confirms. Keep the UI responsive."""
+    def __init__(self,parent,path):
+        super().__init__(parent)
+        self.path=path
+        self.message="Cancelled. You can continue locally."
+
+    def run(self):
+        try:
+            validate(self.path)
+            if not self.isInterruptionRequested():
+                os.startfile(str(self.path),"runas")
+                self.message="When OBS setup is complete, choose Check again."
+        except Exception:
+            self.message="Could not verify or launch OBS setup. Continue locally or retry."
 
 
 class Setup(QDialog):
@@ -122,7 +144,7 @@ class Setup(QDialog):
         ready=bool(v.get("obs"))
         self.status.setText("OBS Virtual Camera registered" if ready else "Meeting output unavailable")
         self.install.setVisible(not ready and not self.fetch)
-        self.continue_button.setText("Cancel download" if self.fetch else "Continue privately" if ready else "Continue locally")
+        self.continue_button.setText("Cancel" if self.fetch else "Continue privately" if ready else "Continue locally")
         if self.fetch:
             return
         self.details.setText(
@@ -156,11 +178,19 @@ class Setup(QDialog):
                     "The file matches the pinned OBS Project release and Windows verified its publisher. Start OBS Studio setup now?",
                     QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,
                     QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
-                try:
-                    validate(worker.path)
-                    os.startfile(str(worker.path),"runas")
-                except Exception:
-                    self.message.setText("OBS setup could not start. Continue locally or retry.")
+                self.fetch=Launch(self,worker.path)
+                self.message.setText("Checking the publisher again before requesting Windows approval…")
+                self.retry.setEnabled(False)
+                self.fetch.finished.connect(self.finished_launch)
+                self.fetch.start()
+                self.refresh()
+        worker.deleteLater()
+
+    def finished_launch(self):
+        worker,self.fetch=self.fetch,None
+        self.message.setText(worker.message)
+        self.retry.setEnabled(True)
+        self.refresh()
         worker.deleteLater()
 
     def reject(self):

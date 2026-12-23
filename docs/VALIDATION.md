@@ -1,15 +1,24 @@
-# Validation for 0.1.0-beta.1
+# Validation for the Windows source preview
+
+## 0.1.0-beta.2
+
+- All 320 local automated tests passed. Four new cases cover Windows PowerShell module selection, publisher mismatches and the second validation immediately before launching a vendor installer.
+- With a PowerShell 7 parent, the Windows PowerShell 5.1 subprocess inherited an incompatible module search path. The fix uses the built-in Windows modules and fails closed if the publisher cannot be verified. The real official OBS Studio 33.0.3 installer passed size, SHA-256, Authenticode validity and signer checks. No vendor installation was performed.
+- A live, read-only metadata check against the official GitHub repository succeeded with no compatible installer offered. No settings were saved and no asset was downloaded by the check.
+
+## 0.1.0-beta.1
 
 **Source preview. Public installer gate remains closed.** The following are local results on one Windows x64 development PC. The checks used generated artwork, simulated landmarks and private test buffers. No personal footage or diagnostic exports are included.
 
 | Check | Result |
 | --- | --- |
 | CPython 3.13.12 x64, hash-locked environment | 35 distributions pinned. Dependency consistency check passed. |
-| Automated tests | 316 passed, including private preview, gesture timing, recovery, hidden output, update filtering, tutorial navigation and settings migration. |
+| Automated tests | Local Windows and [GitHub Actions](https://github.com/HarneetSinghBajwa/PhantomCam/actions/runs/51247283475) each reported 316 passed, including private preview, gesture timing, recovery, hidden output, update filtering, tutorial navigation and settings migration. |
 | Windows output layout | Synthetic NV12 frames decoded with correct color and orientation. A uniquely named private Windows mapping passed open, duplicate producer rejection, close and reopen checks. |
 | Source and frozen self-tests | Loaded the three vision models, verified the Qt TLS backend, rendered all four diagrams and completed Crow, Dove, Portal and Particles exit, hidden, return and live steps. No webcam opened. Zero frames published. |
 | PyInstaller inventory | 1,145 application files. Native architecture and prohibited payload checks passed. License files collected for the locked environment. Full native review remains open. |
 | Inno Setup | Production unsigned installer compiled. The isolated test variant installed under a disposable build directory and passed runtime preflight and the installed self-test. It intentionally omits real shortcuts, uninstall registration and automatic launch. |
+| Independent Windows runner | GitHub Actions completed the source self-test on CPU fallback with all four guides and zero published frames. |
 | Private source boundary | Use `tools/check_source.py` and `git diff --cached --check` before pushing. Public screenshots are generated from the sample scene and Qt graphics. |
 
 The first packaging attempt omitted plotting utilities imported by MediaPipe. Restoring Matplotlib with its noninteractive backend fixed runtime loading. A startup test also timed out waiting for the short Hidden phase. The revised test records the sequence at the compositor boundary and checks each step in order. It does not infer success from the final live state.

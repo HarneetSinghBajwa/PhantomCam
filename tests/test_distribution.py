@@ -250,3 +250,43 @@ def test_vendor_download_rejects_unknown_assets(tmp_path):
     path.write_bytes(b"invalid")
     with pytest.raises(ValueError,match="unrecognized"):
         prerequisites.validate(path)
+
+
+@pytest.mark.parametrize("valid",[True,False])
+def test_publisher_check_uses_windows_security_modules(monkeypatch,tmp_path,valid):
+    from hashlib import sha256
+    from pathlib import Path
+    path=tmp_path/"vendor's signed file.exe"
+    content=b"test vendor bytes"
+    path.write_bytes(content)
+    monkeypatch.setattr(prerequisites,"SIZE",len(content))
+    monkeypatch.setattr(prerequisites,"SHA256",sha256(content).hexdigest())
+    monkeypatch.setenv("PSModulePath","unrelated-parent-modules")
+    def fake(cmd,env,**kwargs):
+        assert Path(env["PSModulePath"])==Path(cmd[0]).parent/"Modules"
+        assert env["PHANTOMCAM_VENDOR_FILE"]==str(path.resolve())
+        assert str(path) not in cmd[-1]
+        assert "Get-AuthenticodeSignature" in cmd[-1]
+        assert "-NoProfile" in cmd
+        return SimpleNamespace(returncode=0,stdout=(prerequisites.SIGNER if valid else "OTHER").encode())
+    monkeypatch.setattr(prerequisites.subprocess,"run",fake)
+    if valid:
+        prerequisites.validate(path)
+    else:
+        with pytest.raises(ValueError,match="publisher"):
+            prerequisites.validate(path)
+
+
+@pytest.mark.parametrize("valid",[True,False])
+def test_installer_launch_requires_second_validation(qt,monkeypatch,tmp_path,valid):
+    filename=tmp_path/"sample.exe"
+    actions=[]
+    def validate(path):
+        actions.append("verify")
+        if not valid:
+            raise ValueError
+    monkeypatch.setattr(prerequisites,"validate",validate)
+    monkeypatch.setattr(prerequisites.os,"startfile",lambda path,op:actions.append((path,op)))
+    worker=prerequisites.Launch(None,filename)
+    worker.run()
+    assert actions==(["verify",(str(filename),"runas")] if valid else ["verify"])
