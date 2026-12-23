@@ -32,6 +32,8 @@ The source guard reads the Git index. Run it in a Git checkout after staging the
 
 The bootstrap uses a portable, hash-pinned Inno Setup compiler with a Windows signature check. Never bypass script or publisher policies. If local PowerShell scripts are blocked, use a managed build machine. The package script uses a restricted tool search path, freezes a windowed directory, collects notices and checks model integrity, architecture, core DLLs and unwanted payloads. Matplotlib uses the Agg backend because MediaPipe imports drawing utilities. Optional audio and the OpenCV FFmpeg plugin are excluded. The Windows backend uses DirectShow.
 
+When changing the compositor shader, review its contents and update the LF file digest in `app/preflight.py`. Packaging checks the embedded Python archive and rejects the unused Pillow ImageMath extension. Before either installer is compiled, every payload file must match the audited inventory and the included dependency lock must match the checkout. Setup checks the installed launcher digest before running offline preflight. The isolated smoke test compares all installed files with the inventory and the Inno Setup license. These checks detect accidental drift. Publisher authentication still requires a signed release.
+
 | Local output | Purpose |
 | --- | --- |
 | `.build/dist/PhantomCam` | Testable standalone folder. Keep the internal directory next to the EXE. |

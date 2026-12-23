@@ -1,5 +1,13 @@
 # Changes
 
+## 0.1.0-beta.4 — Windows testing beta
+
+- Cancelling an OBS download now dismisses a late completion. Closing PhantomCam during confirmation prevents setup from starting.
+- Camera interruptions clear the manual **Meet checked** status. Check the receiving preview again after recovery.
+- A failed or oversized settings save preserves the last readable copy. Saved calibration and keyboard shortcuts use the existing format.
+- Updated Pillow, excluded its unused ImageMath modules and added integrity checks before packaging and during setup. See [validation and scope](docs/VALIDATION.md).
+- Gesture timing, sign rules and animations are unchanged.
+
 ## 0.1.0-beta.3 — Windows testing beta
 
 - First launch can download and install OBS Studio with explicit approval, then detect registration automatically. Existing OBS installations are preserved. No OBS scene setup is required.

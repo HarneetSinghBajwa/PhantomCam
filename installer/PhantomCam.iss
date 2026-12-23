@@ -1,6 +1,9 @@
 #ifndef AppVersion
   #error Use package.py to supply the release version
 #endif
+#ifndef LauncherHash
+  #error Use package.py to supply the verified launcher hash
+#endif
 #define Vendor "PhantomCam contributors"
 #define Project "https://github.com/HarneetSinghBajwa/PhantomCam"
 #define Payload "{app}\versions\" + AppVersion
@@ -100,6 +103,8 @@ var
   Code: Integer;
 begin
   WizardForm.StatusLabel.Caption := 'Checking local runtime and model files...';
+  if CompareText(GetSHA256OfFile(ExpandConstant('{#Payload}\PhantomCam.exe')), '{#LauncherHash}') <> 0 then
+    RaiseException('The application file did not match this installer. Verify your download before trying again.');
   if not Exec(ExpandConstant('{#Payload}\PhantomCam.exe'), '--preflight',
               ExpandConstant('{#Payload}'), SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
     RaiseException('The offline runtime check failed. Quit PhantomCam, verify setup and repair Windows media features and Microsoft Visual C++ x64 runtime if necessary. Your previous version remains in the versions folder.');

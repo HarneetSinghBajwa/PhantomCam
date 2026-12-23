@@ -8,7 +8,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from app.preflight import MODELS_SHA256
+from app.preflight import MODELS_SHA256, SHADER_SHA256
 
 ROOT_FILES={"Download/README.md","README.md","LICENSE","SECURITY.md","CONTRIBUTING.md","CHANGELOG.md",
             "THIRD_PARTY.md",".gitignore",".gitattributes","PhantomCam.py","package.py",
@@ -43,6 +43,8 @@ def validate():
             if sha256(data).hexdigest()!=MODELS_SHA256[path.name]:
                 errors.append((raw,"model checksum"))
             continue
+        if raw=="assets/composite.glsl" and sha256(data).hexdigest()!=SHADER_SHA256:
+            errors.append((raw,"shader checksum"))
         if raw not in ROOT_FILES and path.suffix not in FOLDERS.get(path.parts[0],set()):
             errors.append((raw,"not on source allowlist"))
             continue
@@ -65,7 +67,7 @@ def validate():
                 ast.parse(text,filename=raw)
         except (UnicodeError,SyntaxError):
             errors.append((raw,"unexpected encoding or syntax"))
-    needed=ROOT_FILES|IMAGES|{"models/"+name for name in MODELS_SHA256}
+    needed=ROOT_FILES|IMAGES|{'assets/composite.glsl'}|{"models/"+name for name in MODELS_SHA256}
     errors.extend((s,"missing") for s in sorted(needed-found))
     if errors:
         for name,reason in errors:

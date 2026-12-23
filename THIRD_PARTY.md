@@ -16,7 +16,7 @@ The following table records package-level evidence. The [locked wheel list](requ
 | [shiboken6](https://pypi.org/project/shiboken6/6.11.1/) | 6.11.1 | Same choices in metadata |
 | [moderngl](https://pypi.org/project/moderngl/5.13.0/) | 5.13.0 | MIT |
 | [glcontext](https://pypi.org/project/glcontext/3.2.0/) | 3.2.0 | MIT |
-| [pillow](https://pypi.org/project/pillow/12.3.0/) | 12.3.0 | MIT-CMU plus third-party notices |
+| [pillow](https://pypi.org/project/pillow/13.0.0/) | 13.0.0 | MIT-CMU plus third-party notices |
 | [certifi](https://pypi.org/project/certifi/2026.11.20/) | 2026.11.20 | MPL-2.0 |
 | [sounddevice](https://pypi.org/project/sounddevice/0.5.6/) | 0.5.6 | MIT plus native dependencies |
 | [cffi](https://pypi.org/project/cffi/2.1.1/) | 2.1.1 | MIT-0 |
@@ -52,9 +52,9 @@ The following table records package-level evidence. The [locked wheel list](requ
 - The build excludes the optional sounddevice path and unused OpenCV FFmpeg backend. Review the native MediaPipe, OpenCV, NumPy and image-library components, including compiled-in libraries. Check OpenBLAS and numerical runtime notices, Python/OpenSSL, graphics plugins and fonts. The wheel notices are a starting point.
 - The installer uses [Inno Setup 6.7.4](https://github.com/jrsoftware/issrc/releases/tag/is-6_7_4). Review its terms in the compiler distribution and include the license with the installer. Review the bootloader exception and exact source of PyInstaller before distributing builds.
 
-## Windows testing build 0.1.0-beta.3
+## Windows testing build 0.1.0-beta.4
 
-- [Application source and build scripts](https://github.com/HarneetSinghBajwa/PhantomCam/tree/v0.1.0-beta.3) and [matching third-party source downloads](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.3/PhantomCam-0.1.0-beta.3-third-party-source.tar.gz). The separate archive contains unmodified upstream sources for Qt Base, SVG, Image Formats, PySide and Shiboken, certifi, PyInstaller and its community hooks, with checksums. It also includes the Mesa source. It is for developers and is optional for running PhantomCam.
+- [Application source and build scripts](https://github.com/HarneetSinghBajwa/PhantomCam/tree/v0.1.0-beta.4) and [matching third-party source downloads](https://github.com/HarneetSinghBajwa/PhantomCam/releases/download/v0.1.0-beta.4/PhantomCam-0.1.0-beta.4-third-party-source.tar.gz). The separate archive contains unmodified upstream sources for Qt Base, SVG, Image Formats, PySide and Shiboken, certifi, PyInstaller and its community hooks, with checksums. It also includes the Mesa source. It is for developers and is optional for running PhantomCam.
 - [Additional notices](installer/Notices.txt) accompany the application in `_internal/licenses`. These include the LGPL v3 text, Qt component credits, PyInstaller terms, Mesa, LLVM and OpenSSL. The Qt 6.11.1 libraries and Python bindings are used under their open-source terms. They remain replaceable in the version directory. Quit the app before swapping compatible libraries for testing. The application does not restrict debugging changes to these libraries.
 - The virtual camera comes from a separate installation of [OBS Studio 33.0.3](https://github.com/obsproject/obs-studio/tree/33.0.3) with [its own license](https://github.com/obsproject/obs-studio/blob/33.0.3/COPYING). The user can decline it.
 

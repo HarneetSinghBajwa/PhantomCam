@@ -584,7 +584,7 @@ class Panel(QWidget):
         receiver=m.addAction("I verified this feed in Meet")
         receiver.setCheckable(True)
         receiver.setChecked(v.get("health",{}).get("remote",False))
-        receiver.setEnabled(v.get("sending",False))
+        receiver.setEnabled(v.get("sending",False) and v.get("ready",False))
         receiver.triggered.connect(lambda checked:self.engine.post("receiver",checked))
         m.addAction("Reappear",lambda:self.engine.post("return")).setEnabled(v.get("phase")=="Hidden")
         m.addSeparator()

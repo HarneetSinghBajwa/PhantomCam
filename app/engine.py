@@ -365,6 +365,7 @@ class Engine(threading.Thread):
         """Keep the saved room on output. Never auto-select a different device."""
         if not self.camera_lost:
             self.camera_lost=True
+            self.health.remote=False
             self.practice=False
             self.review=None
             self.start_cal=0
@@ -533,7 +534,7 @@ class Engine(threading.Thread):
             self.retry_at=0.
             self.retry_delay=1
         elif op=="receiver" and self.sending:
-            self.health.remote=bool(data[0])
+            self.health.remote=bool(data[0]) and not (self.camera_lost or self.stalled)
         elif op=="settings":
             self.golden,self.eye_glow=data[:2]
             profile=resolve(*data[3:5]) if len(data)>=5 else self.profile
@@ -833,6 +834,7 @@ class Engine(threading.Thread):
             self.health.age_ms=round(max(0,now-stamp)*1000)
             if now-stamp>=.25 and not self.stalled:
                 self.stalled=True
+                self.health.remote=False
                 self.invalidate()
             elif self.stalled and now-stamp<.25:
                 self.stalled=False

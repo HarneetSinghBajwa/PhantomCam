@@ -69,6 +69,26 @@ def rig(demo, monkeypatch):
         e.renderer.close()
 
 
+@pytest.mark.parametrize("interruption", ["stalled", "camera_lost"])
+def test_meet_confirmation_expires_on_interruption(rig, interruption):
+    e, step = rig
+    e.camera.quit = SimpleNamespace(set=lambda: None)
+    e.s.phase, e.s.active = "Hidden", "Crow"
+    step()
+    e.command(("receiver", True), None, 100.1)
+    assert e.health.remote
+    e.process(100.5 if interruption == "stalled" else 102.)
+    assert getattr(e, interruption) and e.sending
+    assert np.array_equal(e.output.sent, e.room)
+    assert not e.health.remote
+    e.command(("receiver", True), None, 102.)
+    assert not e.health.remote
+    step(dt=2.1)
+    assert e.s.hidden and not e.health.remote
+    e.command(("receiver", True), None, 102.2)
+    assert e.health.remote
+
+
 def perform(step, name, returning=False):
     for _ in range(8):
         step()
