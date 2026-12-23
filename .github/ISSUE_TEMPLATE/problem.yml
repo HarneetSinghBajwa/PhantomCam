@@ -1,0 +1,38 @@
+name: Report a problem
+description: Share a reproducible problem without personal camera data
+title: "[Windows] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For privacy or security problems, use SECURITY.md. Keep camera frames, faces, room images, account names, call links and personal calibration data out of public reports.
+  - type: input
+    id: build
+    attributes:
+      label: PhantomCam version and Windows 11 build
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did it happen?
+      options:
+        - Installation or upgrade
+        - Sample
+        - Private practice
+        - Meeting output
+        - Tray or shortcuts
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: What steps reproduce the problem and what did you expect?
+      description: Include the active profile, sign, lighting and visible status if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: performance
+    attributes:
+      label: Optional performance readings
+      description: Camera FPS, signs FPS, OBS FPS and renderer only.

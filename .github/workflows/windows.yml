@@ -1,0 +1,58 @@
+name: Windows source checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Also run the installer rehearsal without publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: 3.13.12
+          architecture: x64
+      - name: Prepare hash-locked wheels
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m venv .build/venv
+          .build/venv/Scripts/python.exe -m pip install --only-binary=:all: --require-hashes -r requirements-lock.txt
+          .build/venv/Scripts/python.exe -m pip check
+      - name: Check source, models and synthetic camera pipeline
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          .build/venv/Scripts/python.exe tools/check_source.py
+          .build/venv/Scripts/python.exe PhantomCam.py --preflight
+          .build/venv/Scripts/python.exe -m pytest -q -p no:cacheprovider
+          .build/venv/Scripts/python.exe PhantomCam.py --self-test --report .build/source-test.json
+      - name: Rehearse offline setup without publishing a candidate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.package && github.ref == 'refs/heads/main' }}
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          ./tools/bootstrap-inno.ps1
+          .build/venv/Scripts/python.exe package.py --installer
+          .build/venv/Scripts/python.exe -c "import package; package.installer(True)"
+          ./tools/test-installer.ps1
+          Get-Content .build/release/SHA256SUMS.txt

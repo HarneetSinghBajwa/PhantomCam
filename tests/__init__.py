@@ -1,0 +1,1 @@
+"""Camera-free PhantomCam checks."""
