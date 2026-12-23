@@ -4,10 +4,10 @@
 
 Use Windows 11 on an Intel or AMD x64 PC with a compatible physical webcam. Windows on ARM and 32-bit Windows are outside the supported target. Windows N editions may need the Media Feature Pack through Optional features. Keep the graphics driver current. OpenGL 3.3 is preferred and a reduced-detail CPU renderer is available.
 
-Use the official [releases page](https://github.com/HarneetSinghBajwa/PhantomCam/releases) when a release becomes available. Check the version, SHA-256 and signature status. Initial candidates are unsigned and may be blocked. Respect Windows and administrator policy. The installer runs for your Windows account, checks the app and models, and offers a desktop shortcut. It includes Python and the models. The first-run window explains meeting support.
+Get the [Windows testing installer](../Download/README.md) from this repository. Check the version, SHA-256 and signature status. Initial candidates are unsigned and may be blocked. Respect Windows and administrator policy. The installer runs for your Windows account, checks the app and models, and offers a desktop shortcut. It includes Python and the models. The first-run window explains meeting support.
 
 - **Continue locally** works without OBS or an internet connection. Try the sample first. Start the camera only when ready.
-- **Download OBS Studio** requests the full official Windows installer. PhantomCam checks the expected file, its digest and Windows publisher. Confirm the separate installer and any Windows permission request only if you want OBS. Choose **Check again** after installation. A registered device still needs a delivery test.
+- **Download and set up OBS Studio** fetches the full official OBS installer (194 MB) over the internet. PhantomCam checks the file size, SHA-256 and Windows publisher. If you want OBS, confirm installation and approve the Windows administrator prompt. Setup uses default options for all users and checks automatically for OBS Virtual Camera for up to five minutes. Stopping this check leaves the installer running. Use **Check again** if registration is delayed. Verify delivery in the meeting preview.
 - **Add support later** by stopping the camera and choosing Meeting setup. If OBS is already installed but the virtual camera is absent, repair the installation from the [OBS Project](https://obsproject.com/). Do not run two virtual camera producers together.
 
 ## Camera and effect setup

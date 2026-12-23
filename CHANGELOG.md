@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.0-beta.3 — Windows testing beta
+
+- First launch can download and install OBS Studio with explicit approval, then detect registration automatically. Existing OBS installations are preserved. No OBS scene setup is required.
+- Included additional third-party notices and linked the Windows setup file from the [Download folder](Download/README.md).
+- Camera, meeting output and gesture recognition remain separate controls. The four effects use the beta.2 recognition and rendering code.
+
 ## 0.1.0-beta.2 — source preview
 
 - Verified the official OBS file from a PowerShell 7 environment. Use Windows PowerShell's own security modules for the publisher check and keep the second verification off the UI thread.
@@ -12,4 +18,4 @@
 - Added measured camera profiles, device recovery checks, an independent NV12 sender, output status and optional startup update notifications.
 - Added a versioned per-user installer, pinned Windows build environment, offline self-tests, source checks, inventory, license notices and manual release steps.
 
-Crow remains sensitive to hand overlap. Public installer distribution awaits the [validation matrix](docs/VALIDATION.md).
+Crow remains sensitive to hand overlap. See the [validation matrix](docs/VALIDATION.md) for open checks.

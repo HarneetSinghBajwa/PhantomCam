@@ -1,4 +1,10 @@
-# Validation for the Windows source preview
+# Windows validation
+
+## 0.1.0-beta.3
+
+**Testing build.** The setup flow is new. On a development PC the official OBS installer passed Windows verification with an active read lock. The system already had OBS. The automated tests use a substitute launch function to check the approved installation command, delayed detection, timeout, declined permission, existing installations and wrong files without changing Windows. The setup-dialog tests cover local practice, a missing camera, registration and refusal.
+
+Actual automatic OBS installation on a fresh Windows account, the Meet matrix, servicing and independent native licensing review remain open. Test privately before relying on the effects. No user footage or settings are distributed.
 
 ## 0.1.0-beta.2
 
@@ -23,7 +29,7 @@
 
 The first packaging attempt omitted plotting utilities imported by MediaPipe. Restoring Matplotlib with its noninteractive backend fixed runtime loading. A startup test also timed out waiting for the short Hidden phase. The revised test records the sequence at the compositor boundary and checks each step in order. It does not infer success from the final live state.
 
-## Required before a public binary release
+## Required before a supported release
 
 | Gate | Required evidence |
 | --- | --- |

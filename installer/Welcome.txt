@@ -2,7 +2,7 @@ PhantomCam for Windows 11 x64
 
 This beta is unsigned. Install only if you trust its source and have checked the published checksum. Respect your organization's software policies.
 
-The application includes its Python runtime, local vision models and graphics. It installs for your account. On first launch, choose private practice or add meeting support. PhantomCam can download and verify the official OBS Studio installer if you need it. OBS setup may require an administrator.
+The application includes its Python runtime, local vision models and graphics. It installs for your account. On first launch, choose private practice or add meeting support. If OBS Virtual Camera is missing, PhantomCam can download and verify OBS Studio, then install it with your approval. This optional step needs internet access and Windows administrator permission.
 
 The webcam starts off. Meeting output requires a separate confirmation. The app checks for release information on GitHub after startup unless you disable this in Settings. Google MediaPipe may send usage metrics. No microphone is needed.
 
